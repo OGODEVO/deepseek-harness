@@ -48,7 +48,7 @@ export function InputBar({
   resolveSubmitMode, toggleCommandMenu, stop, command, t,
   renderSlot, useNotices, useLexicon, useMenuLauncher,
   useProjection, sessionId, variant, disabled: inert = false, blocked,
-  workspacePickerOpen = false, onRequestWorkspace,
+  workspacePickerOpen = false, onRequestWorkspace, hidden = false,
   placeholder, accessory, overlay, leftItems, rightItems, footer,
 }: InputBarProps) {
   const input = useInput(s => s)
@@ -203,8 +203,13 @@ export function InputBar({
     revealCaret(caret ?? el.value.length)
   }
 
-  // Unlock (mount / session switch) returns focus to the box, and owns the
-  // reveal that comes with it. `preventScroll` because this focus is ours, not
+  // Unlock (mount / session switch / seat reappearing) returns focus to the
+  // box, and owns the reveal that comes with it. `hidden` re-arms the effect:
+  // the owner seat hides the bar (CSS visibility) while a replaying session's
+  // posture is unknown, and focusing a non-rendered element is a browser
+  // no-op — without this dep the unlock window passes while hidden and the
+  // bar surfaces unfocused, leaving keystrokes to land nowhere.
+  // `preventScroll` because this focus is ours, not
   // a gesture: the textarea is as tall as the draft, so the browser's reveal
   // would walk up to the conversation scrollport and move the transcript under
   // a user who only switched session. That leaves the caret to us — the DOM is
@@ -214,10 +219,10 @@ export function InputBar({
   // down). Suppress the walk, then reveal in our own box.
   useEffect(() => {
     const el = inputRef.current
-    if (locked || el === null) return
+    if (locked || hidden || el === null) return
     el.focus({ preventScroll: true })
     revealSelectionFocus(el)
-  }, [locked, sessionId])
+  }, [locked, hidden, sessionId])
 
   // A persisted draft arrives AFTER the unlock effect: ConversationSession
   // adopts it in its own mount effect, and a parent's mount effect runs after

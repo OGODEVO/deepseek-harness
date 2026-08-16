@@ -472,6 +472,15 @@ export interface ComposerBarOwnerProps {
    * its normal DOM so the Workspace pick transitions in place.
    */
   disabled?: boolean
+  /**
+   * The owner seat hides the bar (CSS `visibility`) while a replaying
+   * session's hero/docked posture is unknown (the settling phase). The bar
+   * must not take focus while hidden — browsers refuse to focus a
+   * non-rendered element — and must re-run the focus handoff when the seat
+   * becomes visible again, or the composer surfaces with no focused
+   * textarea and keystrokes land nowhere until the user clicks.
+   */
+  hidden?: boolean
   /** Whether the shared Workspace picker menu is expanded, regardless of which trigger opened it. */
   workspacePickerOpen?: boolean
   /** Open the existing Workspace picker from the inert textarea. */

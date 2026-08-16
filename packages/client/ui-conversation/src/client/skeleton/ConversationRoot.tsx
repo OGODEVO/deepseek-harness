@@ -135,6 +135,9 @@ export function ConversationRoot({
   const blocked = !inert && composerBlock !== undefined
   const inputBar = renderSlot('conversation.composer.bar', {
     variant: hero ? 'hero' : 'composer',
+    // The seat CSS hides the bar while settling; the flag keeps the bar's
+    // focus handoff honest across that window (see ComposerBarOwnerProps).
+    hidden: settling,
     ...(inert
       ? {
         disabled: true,

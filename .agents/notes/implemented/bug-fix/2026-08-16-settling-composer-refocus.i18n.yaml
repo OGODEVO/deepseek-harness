@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-08-16-settling-composer-refocus.md
+2026-08-16-settling-composer-refocus.md: 8da50b0d8b6a95f7acb9ccd3e4f5cdbbfe7f35c9
+2026-08-16-settling-composer-refocus.zh.md: 75a17c8655ab746cc8d0105319d06091bafe5244

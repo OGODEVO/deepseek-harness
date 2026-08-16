@@ -69,6 +69,8 @@ interface BenchOptions {
   subagent?: Exclude<ConversationSnapshot['subagent'], null>
   disabled?: boolean
   inert?: boolean
+  /** The owner seat's settling hide (ConversationRoot passes hidden: settling). */
+  hidden?: boolean
   workspacePickerOpen?: boolean
   onRequestWorkspace?: () => void
   promptError?: ConversationSnapshot['promptError']
@@ -182,6 +184,7 @@ function bench(over?: BenchOptions) {
     renderSlot,
     variant: over?.variant ?? 'composer',
     ...(over?.inert === true ? { disabled: true } : {}),
+    ...(over?.hidden !== undefined ? { hidden: over.hidden } : {}),
     ...(over?.workspacePickerOpen !== undefined ? { workspacePickerOpen: over.workspacePickerOpen } : {}),
     ...(over?.onRequestWorkspace !== undefined ? { onRequestWorkspace: over.onRequestWorkspace } : {}),
     ...(over?.placeholder !== undefined ? { placeholder: over.placeholder } : {}),
@@ -953,6 +956,21 @@ describe('running and lock semantics', () => {
     // The caret the machine left at the draft's end, revealed once the draft exists.
     expect(textarea.selectionStart).toBe(textarea.value.length)
     expect(scroll.scrollTop).toBe(112) // (524 + 24) - 436
+  })
+
+  it('a bar mounted while its seat is hidden takes no focus, and regains it when the seat appears', () => {
+    // ConversationRoot hides the composer seat (CSS visibility) while a
+    // replaying session's hero/docked posture is unknown. The unlock effect
+    // runs inside that window (the session scope already exists), and
+    // focusing a non-rendered element is a browser no-op — without re-arming
+    // on `hidden`, the composer would surface unfocused and typing would
+    // land nowhere until the user clicks.
+    const { view, textarea, props } = bench({ hidden: true })
+    expect(document.activeElement).not.toBe(textarea)
+    const focused: (boolean | undefined)[] = []
+    textarea.focus = (options?: FocusOptions) => { focused.push(options?.preventScroll) }
+    act(() => { view.rerender(<InputBar {...props} hidden={false} />) })
+    expect(focused).toEqual([true])
   })
 
   it('disabled state shows the unavailable placeholder; custom placeholder wins', () => {
